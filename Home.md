@@ -246,3 +246,7 @@ git clone --recursive -b KOZOS-6th-step https://github.com/horie-t/lance-rocket.
 ```
 
 移植結果は、[KOZOS-6th-step](https://github.com/horie-t/lance-rocket-sdk/tree/KOZOS-6th-step)の通り。(ここから参照リポジトリが変わります)
+
+### 7thステップ
+
+[[KOZOS 移植のための調査|KOZOS-porting-research]] で調査。
