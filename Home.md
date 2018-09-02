@@ -31,7 +31,9 @@ Freedom E300をNexys4 DDRに移植する時につけた7セグメントLEDもい
 
 #### 開発環境の構築
 
-##### リポジトリのクローン。Lance Rocket SDKは不要で、Lance Rocketのリポジトリだけで十分。bootromを開発していくので。
+##### リポジトリのクローン。
+
+Lance Rocket SDKは不要で、Lance Rocketのリポジトリだけで十分。bootromを開発していくので。
 
 ```
 git clone --recursive -b TinyLance-v0.9 https://github.com/horie-t/lance-rocket.git
@@ -49,7 +51,13 @@ export MAKEFLAGS="$MAKEFLAGS -j4"      # 4は開発PCのCPUのコア数の2倍�
 
 #### 移植に必要なTinyLanceの仕様
 
-TinyLance(元になったFreedom E300)のリセット時のプログラム・カウンタの値(リセット・ベクタ)、メモリ・マップ、UARTのレジスタに関する知識が必要。
+TinyLance(元になったFreedom E300)の
+
+* リセット時のプログラム・カウンタの値(リセット・ベクタ)
+* メモリ・マップ
+* UARTのレジスタ
+
+に関する知識が必要。
 
 ##### リセット・ベクタ
 
@@ -108,7 +116,15 @@ Generated Address Map
 	80000000 - 80004000 ARWX  dtim@80000000                  # Data Tightly Integraged Memory(CPUの直結のRAM。いわゆる、スクラッチパッド・メモリ)
 ```
 
-RAMは、80000000 - 80004000 の範囲なので、spレジスタは、80004000に設定すればよい。
+RAMは、80000000 - 80004000 の範囲なので、startup.sで設定するspレジスタは、80004000に設定すればよい。
+
+Boot ROMは、10000 - 12000 の範囲なので、ld.scrのSECTIONSの最初は以下のようにする。
+
+```
+SECTIONS
+{
+	. = 0x10000;		/* ROMの先頭番地 */
+```
 
 UARTのレジスタ・マッピングは、serial@10013000 から開始して、『Freedom E300 Platform Reference Manual』(https://www.sifive.com/documentation/freedom-soc/freedom-e300-platform-reference-manual/) の「Chapter 12Universal AsynchronousReceiver/Transmitter (UART)」 のレジスタを参照すればよい。
 
@@ -119,18 +135,113 @@ UARTのレジスタ・マッピングは、serial@10013000 から開始して、
     *(int32_t *)(GPIO_CTRL_ADDR + GPIO_IOF_EN) |= IOF0_UART0_MASK;
 ```
 
-移植結果は、[KOZOS-1st-step](https://github.com/horie-t/lance-rocket/blob/KOZOS-1st-step/src/main/c_cpp/bootrom/kozos/serial.c)の通り。
+Makefileは、Freedomのものをベースに作成。
 
+C-Kermitのインストールは以下の通り
+
+```
+sudo apt-get install ckermit
+```
+
+接続に必要な設定は、『プログラマのためのFPGAによるRISC-Vマイコンの作り方』(https://www.amazon.co.jp/dp/B07G2CHSK3)のサポートページ[C-Kermintのインストール](https://github.com/horie-t/homemade-riscv/wiki/SeqCircute)を参照。
+
+移植結果は、[KOZOS-1st-step](https://github.com/horie-t/lance-rocket/tree/KOZOS-1st-step)の通り。
+
+### 2ndステップ
+
+2ndステップは、1stステップの解説がメイン。これから必要になるユーティリティ関数が追加されるが、ハードウェアの違いは特に意識不要。
+
+移植結果は、[KOZOS-2nd-step](https://github.com/horie-t/lance-rocket/tree/KOZOS-2nd-step)の通り。
+
+### 3rdステップ
+
+セクションの定義でハマる。
+
+グローバル変数や、static変数は、「.data」、「.bss」セクション **ではなく** 「.sdata」、「.sbss」セクションに配置されていた。コンパイルオプションでなんとかできそうな感じだが、ここは素直に、両セクションの定義を追加しておく。
+
+移植結果は、[KOZOS-3rd-step](https://github.com/horie-t/lance-rocket/tree/KOZOS-3rd-step)の通り。
 
 ### 4thステップ
 
-Kermitの設定。Ubuntuの場合、以下の作業が必要
+ファイル転送には、lrzszパッケージのインストールが必要。
 
 ```
-set protocol xmodem rx {rx -a} {sx %s} {sx -a %s} rx rx
+sudo apt-get install lrzsz
 ```
 
-sendコマンドオプション。BINARYオプションをつけないとText(DOS File)で送信される?
+sendコマンドオプション。BINARYオプションをつけないとText(DOS File)で送信される?(デフォルトはバイナリのはずなんだが… Textモードで、MS-DOSマシンへの送信になっているっぽい)
+
 ```
 SEND /BINARY defines.h
 ```
+
+移植結果は、[KOZOS-4th-step](https://github.com/horie-t/lance-rocket/tree/KOZOS-4th-step)の通り。
+
+### 5thステップ
+
+ELFファイルのサイズが大き過ぎて、メモリ破壊が発生する。H8/3609Fの命令語のサイズは16ビット、RISC-Vは32ビットなので単純に考えると2倍のメモリが必要。RISC-Vの圧縮命令(16ビットの命令語)が必要なのは、こんな場合かな。
+
+Config.scalaファイルを修正して、CPUコアのDTIMのサイズを大きくする。(コンパイル時に圧縮命令を出力させればいいのかもしれないが、調べていない)
+
+```scala
+class With1TinyLanceCore extends Config((site, here, up) => {
+  case XLen => 32
+  case RocketTilesKey => List(RocketTileParams(
+      core = RocketCoreParams(
+        useVM = false,
+        fpu = None,
+        mulDiv = Some(MulDivParams(mulUnroll = 8))),
+      btb = None,
+      dcache = Some(DCacheParams(
+        rowBits = site(SystemBusKey).beatBits,
+        nSets = 512, // 32Kb scratchpad
+        nWays = 1,
+        nTLBEntries = 4,
+        nMSHRs = 0,
+        blockBytes = site(CacheBlockBytes),
+        scratch = Some(0x80000000L))),
+      icache = Some(ICacheParams(
+        rowBits = site(SystemBusKey).beatBits,
+        nSets = 64,
+        nWays = 1,
+        nTLBEntries = 4,
+        blockBytes = site(CacheBlockBytes)))))
+  case RocketCrossingKey => List(RocketCrossingParams(
+    crossingType = SynchronousCrossing(),
+    master = TileMasterPortParams()
+  ))
+})
+
+// Default TinyLanceConfig
+class DefaultTinyLanceConfig extends Config (
+  new WithNBreakpoints(2)        ++
+  new WithNExtTopInterrupts(0)   ++
+  new WithJtagDTM                ++
+  new WithNoMemPort ++
+  new WithNMemoryChannels(0) ++
+  new With1TinyLanceCore ++
+  new BaseConfig
+)
+```
+
+転送がうまく行かなかったりするので、転送速度を9600bpsに下げる。(本当は不要かも)
+
+移植結果は、[KOZOS-5th-step](https://github.com/horie-t/lance-rocket/tree/KOZOS-5th-step)の通り。
+
+### 6thステップ
+
+本章は、ブート・ローダと、OSの2に別れての開発になる。
+
+* ブート・ローダは、lance-rocketリポジトリの src/main/c_cpp/bootrom/kozos/
+* OSは、本リポジトリ(lance-rocket-sdk)の software/kozos/
+
+になるので、注意が必要。
+
+#### リポジトリの再クローン。
+
+Lance Rocket SDKが必要になる。Lance RocketはGitのサブモジュールとなっている。(これだと6thステップが完了状態だが…)
+
+```
+git clone --recursive -b KOZOS-6th-step https://github.com/horie-t/lance-rocket.git
+```
+
