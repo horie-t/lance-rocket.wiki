@@ -73,7 +73,7 @@ class TinyLanceSystemModuleImp[+L <: TinyLanceSystem](_outer: L)
   global_reset_vector := maskROMParams(0).address.U
 ```
 
-と、設定される。マスクROMの設定値は、[Config.scala](https://github.com/horie-t/lance-rocket/blob/TinyLance-v0.9/src/main/scala/lancerocket/tinylance/Config.scala)で、以下のようアドレスが設定されている。
+と、設定される。マスクROMの設定値は、[Config.scala](https://github.com/horie-t/lance-rocket/blob/TinyLance-v0.9/src/main/scala/lancerocket/tinylance/Config.scala) で、以下のようアドレスが設定されている。
 
 ```scala
 class TinyLancePeripherals extends Config((site, here, up) => {
@@ -126,7 +126,7 @@ SECTIONS
 	. = 0x10000;		/* ROMの先頭番地 */
 ```
 
-UARTのレジスタ・マッピングは、serial@10013000 から開始して、『Freedom E300 Platform Reference Manual』(https://www.sifive.com/documentation/freedom-soc/freedom-e300-platform-reference-manual/) の「Chapter 12Universal AsynchronousReceiver/Transmitter (UART)」 のレジスタを参照すればよい。
+UARTのレジスタ・マッピングは、serial@10013000 から開始して、『[Freedom E300 Platform Reference Manual](https://www.sifive.com/documentation/freedom-soc/freedom-e300-platform-reference-manual/)』 の「Chapter 12Universal AsynchronousReceiver/Transmitter (UART)」 のレジスタを参照すればよい。
 
 ただし、UARTの出力は、GPIOを経由しているので、以下のように設定が必要。
 
@@ -143,7 +143,7 @@ C-Kermitのインストールは以下の通り
 sudo apt-get install ckermit
 ```
 
-接続に必要な設定は、『プログラマのためのFPGAによるRISC-Vマイコンの作り方』(https://www.amazon.co.jp/dp/B07G2CHSK3)のサポートページ[C-Kermintのインストール](https://github.com/horie-t/homemade-riscv/wiki/SeqCircute)を参照。
+接続に必要な設定は、『[プログラマのためのFPGAによるRISC-Vマイコンの作り方](https://www.amazon.co.jp/dp/B07G2CHSK3)』 のサポートページ [C-Kermintのインストール](https://github.com/horie-t/homemade-riscv/wiki/SeqCircute) を参照。
 
 移植結果は、[KOZOS-1st-step](https://github.com/horie-t/lance-rocket/tree/KOZOS-1st-step)の通り。
 
@@ -245,3 +245,4 @@ Lance Rocket SDKが必要になる。Lance RocketはGitのサブモジュール�
 git clone --recursive -b KOZOS-6th-step https://github.com/horie-t/lance-rocket.git
 ```
 
+移植結果は、[KOZOS-6th-step](https://github.com/horie-t/lance-rocket-sdk/tree/KOZOS-6th-step)の通り。(ここから参照リポジトリが変わります)
