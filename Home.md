@@ -232,8 +232,8 @@ class DefaultTinyLanceConfig extends Config (
 
 本章は、ブート・ローダと、OSの2に別れての開発になる。
 
-* ブート・ローダは、lance-rocketリポジトリの src/main/c_cpp/bootrom/kozos/
-* OSは、本リポジトリ(lance-rocket-sdk)の software/kozos/
+* ブート・ローダは、本リポジトリの src/main/c_cpp/bootrom/kozos/
+* OSは、 [Lance Rocket SDK](https://github.com/horie-t/lance-rocket-sdk) の software/kozos/
 
 になるので、注意が必要。
 
@@ -242,11 +242,11 @@ class DefaultTinyLanceConfig extends Config (
 Lance Rocket SDKが必要になる。Lance RocketはGitのサブモジュールとなっている。(これだと6thステップが完了状態だが…)
 
 ```
-git clone --recursive -b KOZOS-6th-step https://github.com/horie-t/lance-rocket.git
+git clone --recursive -b KOZOS-6th-step https://github.com/horie-t/lance-rocket-sdk.git
 ```
 
 移植結果は、[KOZOS-6th-step](https://github.com/horie-t/lance-rocket-sdk/tree/KOZOS-6th-step)の通り。(ここから参照リポジトリが変わります)
 
 ### 7thステップ
 
-[[KOZOS 移植のための調査|KOZOS-porting-research]] で調査。
+7thステップ以降は、Boot ROMの修正はなかったので、[Lance Rocket SDK](https://github.com/horie-t/lance-rocket-sdk) を参照
