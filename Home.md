@@ -249,4 +249,4 @@ git clone --recursive -b KOZOS-6th-step https://github.com/horie-t/lance-rocket-
 
 ### 7thステップ
 
-7thステップ以降は、Boot ROMの修正はなかったので、[Lance Rocket SDK](https://github.com/horie-t/lance-rocket-sdk) を参照
+7thステップ以降は、Boot ROMの修正はなかったので、Lance Rocket SDKの[Wiki](https://github.com/horie-t/lance-rocket-sdk/wiki) を参照
